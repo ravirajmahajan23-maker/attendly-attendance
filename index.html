@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101827" />
+  <meta name="description" content="A clean, responsive student attendance workspace with local records, summaries, and exports." />
+  <title>Attendly — Student Attendance Workspace</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-2: #f7f9fc;
+      --ink: #172338;
+      --muted: #718096;
+      --line: #e7ecf3;
+      --nav: #101827;
+      --nav-soft: #1b2940;
+      --blue: #4361ee;
+      --blue-dark: #314bd0;
+      --blue-soft: #edf1ff;
+      --cyan: #17a6b6;
+      --green: #169b67;
+      --green-soft: #e7f7ef;
+      --red: #d84b58;
+      --red-soft: #fff0f1;
+      --amber: #b7791f;
+      --amber-soft: #fff6e6;
+      --shadow: 0 12px 34px rgba(27, 44, 75, .07);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
+    .sidebar {
+      background: radial-gradient(circle at 20% 0%, rgba(67,97,238,.22), transparent 32%), var(--nav);
+      color: #d9e2f2; padding: 25px 17px 18px; display: flex; flex-direction: column; gap: 26px;
+      min-height: 100vh; position: sticky; top: 0; height: 100vh; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+      color: white; background: linear-gradient(145deg, #6179ff, #344acb); box-shadow: 0 8px 20px rgba(67,97,238,.35);
+    }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { font-size: 18px; font-weight: 800; letter-spacing: -.6px; color: #fff; }
+    .brand-caption { color: #8fa0bb; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 1px; }
+    .nav-label { color: #70819e; text-transform: uppercase; font-size: 10px; font-weight: 800; letter-spacing: 1.35px; padding: 0 12px; margin: 2px 0 8px; }
+    .nav-list { display: grid; gap: 6px; }
+    .nav-btn {
+      border: 0; color: #aab8cd; background: transparent; display: flex; align-items: center; gap: 13px;
+      width: 100%; padding: 12px 13px; border-radius: 12px; text-align: left; font-weight: 650; transition: .2s ease;
+    }
+    .nav-btn svg { width: 18px; height: 18px; opacity: .86; }
+    .nav-btn:hover { background: rgba(255,255,255,.06); color: #fff; transform: translateX(2px); }
+    .nav-btn.active { background: linear-gradient(90deg, rgba(83,111,255,.27), rgba(83,111,255,.12)); color: #fff; box-shadow: inset 3px 0 #7488ff; }
+    .nav-btn.active svg { color: #91a2ff; }
+    .sidebar-spacer { flex: 1; }
+    .side-note { margin: 0 5px; padding: 14px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.045); border-radius: 14px; }
+    .side-note-title { color: #fff; font-weight: 700; font-size: 12px; margin-bottom: 4px; }
+    .side-note p { margin: 0; color: #90a0b7; font-size: 11px; line-height: 1.55; }
+    .side-footer { color: #71819a; font-size: 10px; padding: 0 10px; }
+    .main { min-width: 0; padding: 27px clamp(17px, 3vw, 42px) 40px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 27px; }
+    .mobile-brand { display: none; align-items: center; gap: 9px; font-weight: 800; font-size: 17px; }
+    .page-heading h1 { margin: 0; font-size: clamp(23px, 2.3vw, 30px); letter-spacing: -.9px; font-weight: 800; }
+    .page-heading p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .today-pill { display: flex; align-items: center; gap: 8px; color: #5d6b80; background: var(--surface); border: 1px solid var(--line); padding: 9px 12px; border-radius: 11px; font-size: 12px; font-weight: 650; box-shadow: 0 3px 10px rgba(20,40,70,.025); }
+    .today-pill svg { width: 15px; height: 15px; color: var(--blue); }
+    .icon-btn { border: 1px solid var(--line); background: var(--surface); color: #637188; border-radius: 11px; height: 39px; width: 39px; display: grid; place-items: center; transition: .18s; }
+    .icon-btn:hover { border-color: #c9d3e3; color: var(--blue); transform: translateY(-1px); }
+    .icon-btn svg { width: 17px; height: 17px; }
+    .view { display: none; animation: rise .28s ease both; }
+    .view.active { display: block; }
+    @keyframes rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    .welcome-banner {
+      position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 22px;
+      padding: 25px 28px; min-height: 148px; border-radius: 19px; color: white;
+      background: linear-gradient(112deg, #334fce 0%, #4565e6 49%, #197eaa 100%); box-shadow: 0 13px 28px rgba(57,83,201,.17); margin-bottom: 21px;
+    }
+    .welcome-banner:before, .welcome-banner:after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.13); border-radius: 50%; pointer-events: none; }
+    .welcome-banner:before { width: 280px; height: 280px; right: 12%; top: -190px; }
+    .welcome-banner:after { width: 210px; height: 210px; right: 4%; bottom: -165px; }
+    .welcome-copy { position: relative; z-index: 1; }
+    .eyebrow { font-size: 10px; letter-spacing: 1.8px; text-transform: uppercase; font-weight: 800; color: rgba(255,255,255,.72); margin-bottom: 7px; }
+    .welcome-copy h2 { font-size: clamp(19px, 2vw, 25px); letter-spacing: -.55px; margin: 0 0 6px; }
+    .welcome-copy p { margin: 0; color: rgba(255,255,255,.78); font-size: 12px; }
+    .banner-action { position: relative; z-index: 1; flex: 0 0 auto; }
+    .banner-art { position: absolute; right: 25%; top: 50%; transform: translateY(-50%); opacity: .16; }
+    .banner-art svg { width: 126px; height: 126px; stroke-width: .8; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 10px; padding: 10px 14px; font-weight: 750; font-size: 12px; transition: .18s ease; white-space: nowrap; }
+    .btn svg { width: 15px; height: 15px; }
+    .btn-primary { color: #fff; background: var(--blue); box-shadow: 0 5px 12px rgba(67,97,238,.18); }
+    .btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); }
+    .btn-white { color: #314bc9; background: #fff; box-shadow: 0 5px 13px rgba(16,29,68,.12); }
+    .btn-white:hover { transform: translateY(-1px); background: #f5f7ff; }
+    .btn-soft { color: #4c5ed0; background: var(--blue-soft); border-color: #e0e6ff; }
+    .btn-soft:hover { background: #e4e9ff; }
+    .btn-outline { color: #5c6b80; background: white; border-color: var(--line); }
+    .btn-outline:hover { color: var(--blue); border-color: #cbd5ff; }
+    .btn-danger { color: var(--red); background: var(--red-soft); border-color: #ffdbde; }
+    .btn-danger:hover { background: #ffe5e7; }
+    .btn-sm { padding: 7px 10px; font-size: 11px; border-radius: 8px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 21px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--line); border-radius: 15px; padding: 17px 17px 16px; box-shadow: 0 4px 14px rgba(20,40,70,.025); min-width: 0; transition: .2s; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .stat-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; }
+    .stat-icon svg { width: 17px; height: 17px; }
+    .si-blue { background: #eef1ff; color: #5268df; }
+    .si-green { background: var(--green-soft); color: var(--green); }
+    .si-red { background: var(--red-soft); color: var(--red); }
+    .si-amber { background: var(--amber-soft); color: var(--amber); }
+    .stat-value { font-size: 27px; letter-spacing: -.8px; font-weight: 850; margin-top: 10px; line-height: 1.1; }
+    .stat-foot { font-size: 10px; color: #9aa5b5; margin-top: 7px; }
+    .content-grid { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(280px,.85fr); gap: 16px; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 4px 15px rgba(20,40,70,.025); min-width: 0; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 19px 14px; }
+    .panel-title { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -.15px; }
+    .panel-subtitle { margin: 3px 0 0; color: #98a3b4; font-size: 10px; }
+    .panel-body { padding: 0 19px 18px; }
+    .batch-list { display: grid; gap: 15px; }
+    .batch-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+    .batch-label { font-size: 12px; font-weight: 750; }
+    .batch-meta { color: #95a1b1; font-size: 10px; margin-top: 2px; }
+    .batch-count { font-weight: 800; color: #46556c; font-size: 12px; }
+    .progress-track { height: 7px; background: #edf1f6; border-radius: 20px; overflow: hidden; margin-top: 8px; grid-column: 1 / -1; }
+    .progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #5e77f4, #25a8b6); width: 0; transition: width .5s ease; }
+    .quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .quick-action { text-align: left; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 13px; transition: .18s; color: var(--ink); }
+    .quick-action:hover { border-color: #cbd5ff; background: #fafbff; transform: translateY(-2px); }
+    .quick-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 9px; background: var(--blue-soft); color: var(--blue); margin-bottom: 9px; }
+    .quick-icon svg { width: 16px; height: 16px; }
+    .quick-action strong { display: block; font-size: 11px; }
+    .quick-action span { display: block; color: #929eaf; font-size: 9px; margin-top: 3px; }
+    .recent-list { display: grid; }
+    .recent-item { padding: 11px 0; border-top: 1px solid #f0f2f6; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .recent-item:first-child { border-top: 0; }
+    .recent-date { font-size: 11px; font-weight: 750; }
+    .recent-detail { font-size: 9px; color: #97a2b2; margin-top: 2px; }
+    .recent-chip { border-radius: 7px; padding: 4px 7px; background: var(--green-soft); color: var(--green); font-size: 9px; font-weight: 800; white-space: nowrap; }
+    .empty-state { text-align: center; color: #95a1b1; padding: 22px 10px; font-size: 11px; }
+    .empty-state svg { display: block; width: 28px; height: 28px; margin: 0 auto 8px; color: #b3bdca; }
+    .section-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 15px; flex-wrap: wrap; margin-bottom: 16px; }
+    .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .field { display: grid; gap: 5px; }
+    .field label { color: #718096; font-size: 10px; font-weight: 750; }
+    .control { height: 38px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: #415067; outline: none; padding: 0 10px; font-size: 11px; min-width: 130px; }
+    .control:focus { border-color: #9aa9ff; box-shadow: 0 0 0 3px rgba(67,97,238,.08); }
+    .search-box { position: relative; }
+    .search-box svg { position: absolute; width: 14px; height: 14px; left: 11px; top: 12px; color: #9aa6b6; pointer-events: none; }
+    .search-box input { padding-left: 32px; min-width: 185px; }
+    .attendance-summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 13px; }
+    .summary-pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 8px; padding: 6px 9px; font-size: 10px; font-weight: 800; }
+    .summary-pill b { font-variant-numeric: tabular-nums; }
+    .pill-present { background: var(--green-soft); color: #13865a; }
+    .pill-absent { background: var(--red-soft); color: #c33e4b; }
+    .pill-leave { background: var(--amber-soft); color: #a76b13; }
+    .pill-unmarked { background: #f0f3f7; color: #78869a; }
+    .attendance-table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+    table { border-collapse: collapse; width: 100%; min-width: 660px; }
+    thead th { text-align: left; font-size: 9px; letter-spacing: .8px; text-transform: uppercase; color: #8a97aa; background: #f8fafd; padding: 12px 13px; font-weight: 800; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1; }
+    tbody td { padding: 9px 13px; border-bottom: 1px solid #f0f3f7; font-size: 11px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fbfcff; }
+    .roll { font-weight: 800; color: #40516b; font-variant-numeric: tabular-nums; letter-spacing: .2px; }
+    .student-name { font-weight: 700; color: #33445d; }
+    .cohort-tag { display: inline-block; padding: 3px 6px; border-radius: 6px; background: #f1f4fb; color: #718096; font-size: 9px; font-weight: 750; }
+    .status-control { display: flex; gap: 4px; }
+    .status-btn { border: 1px solid transparent; background: transparent; padding: 5px 8px; border-radius: 7px; font-size: 9px; font-weight: 800; color: #9aa4b3; transition: .15s; }
+    .status-btn:hover { background: #f3f5f9; color: #65738a; }
+    .status-btn.selected.present { background: var(--green-soft); color: #13865a; border-color: #cceedd; }
+    .status-btn.selected.absent { background: var(--red-soft); color: #c33e4b; border-color: #ffdadd; }
+    .status-btn.selected.leave { background: var(--amber-soft); color: #a76b13; border-color: #ffebc5; }
+    .table-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 13px 2px 0; color: #97a2b2; font-size: 10px; }
+    .notice { display: flex; align-items: flex-start; gap: 9px; border: 1px solid #e1e8ff; background: #f5f7ff; color: #5d6b9b; padding: 11px 13px; border-radius: 10px; font-size: 10px; margin-top: 14px; }
+    .notice svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 1px; }
+    .records-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .record-card { border: 1px solid var(--line); border-radius: 13px; padding: 15px; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: white; transition: .18s; }
+    .record-card:hover { border-color: #cdd6ec; box-shadow: 0 5px 15px rgba(25,40,70,.04); }
+    .record-date { font-size: 12px; font-weight: 800; }
+    .record-meta { color: #929eaf; font-size: 10px; margin-top: 3px; }
+    .record-stats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+    .record-actions { display: flex; align-items: center; gap: 6px; }
+    .student-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .student-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .avatar { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: 0 0 auto; color: #4d61d5; background: #eef1ff; font-size: 11px; font-weight: 850; }
+    .student-card-main { min-width: 0; flex: 1; }
+    .student-card input { width: 100%; border: 0; outline: 0; font-weight: 750; font-size: 11px; color: #35465e; background: transparent; padding: 2px 0; min-width: 0; }
+    .student-card input:focus { border-bottom: 1px solid #a7b3ff; }
+    .student-card small { color: #96a1b1; font-size: 9px; }
+    .student-count { border-radius: 8px; padding: 6px 9px; background: #f5f7fb; color: #718096; font-size: 9px; font-weight: 800; }
+    .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .settings-card { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .settings-card h3 { margin: 0 0 5px; font-size: 13px; }
+    .settings-card p { margin: 0 0 14px; color: #8b98aa; font-size: 10px; line-height: 1.6; }
+    .settings-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .file-label { display: inline-flex; align-items: center; gap: 8px; }
+    .file-label input { display: none; }
+    .toast-wrap { position: fixed; right: 20px; bottom: 20px; z-index: 99; display: grid; gap: 8px; }
+    .toast { display: flex; align-items: center; gap: 9px; background: #172338; color: white; border-radius: 11px; padding: 11px 14px; box-shadow: 0 10px 28px rgba(10,20,40,.2); font-size: 11px; animation: toastIn .22s ease both; max-width: min(360px, calc(100vw - 40px)); }
+    .toast svg { width: 16px; height: 16px; color: #77e0b0; flex: 0 0 auto; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(13,23,39,.48); display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(440px,100%); background: white; border-radius: 17px; padding: 22px; box-shadow: 0 22px 60px rgba(10,20,40,.24); animation: rise .2s ease both; }
+    .modal h3 { margin: 0 0 6px; font-size: 16px; }
+    .modal p { margin: 0; color: #7f8ba0; font-size: 11px; line-height: 1.6; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .mobile-bottom { display: none; }
+    .hidden { display: none !important; }
+    @media (max-width: 1050px) {
+      .app-shell { grid-template-columns: 220px minmax(0,1fr); }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .app-shell { display: block; }
+      .sidebar { display: none; }
+      .main { padding: 17px 14px 86px; }
+      .topbar { align-items: flex-start; margin-bottom: 19px; }
+      .mobile-brand { display: flex; }
+      .page-heading { display: none; }
+      .today-pill { display: none; }
+      .top-actions { margin-left: auto; }
+      .welcome-banner { padding: 20px; min-height: 140px; }
+      .banner-art { right: 9%; opacity: .1; }
+      .banner-action { display: none; }
+      .stats-grid { gap: 9px; }
+      .stat-card { padding: 13px; }
+      .stat-value { font-size: 24px; }
+      .stat-top { font-size: 10px; }
+      .stat-icon { width: 30px; height: 30px; }
+      .section-toolbar { align-items: stretch; }
+      .toolbar-left, .toolbar-right { width: 100%; }
+      .toolbar-left .field { flex: 1; }
+      .toolbar-left .control { width: 100%; }
+      .toolbar-right .search-box { flex: 1; }
+      .search-box input { width: 100%; min-width: 0; }
+      .student-grid { grid-template-columns: 1fr; }
+      .settings-grid { grid-template-columns: 1fr; }
+      .mobile-bottom { position: fixed; display: grid; grid-template-columns: repeat(5,1fr); gap: 3px; bottom: 0; left: 0; right: 0; padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); border-top: 1px solid var(--line); backdrop-filter: blur(15px); z-index: 30; }
+      .mobile-bottom .nav-btn { flex-direction: column; justify-content: center; gap: 3px; padding: 6px 2px; border-radius: 9px; font-size: 8px; color: #8793a5; }
+      .mobile-bottom .nav-btn svg { width: 17px; height: 17px; }
+      .mobile-bottom .nav-btn.active { color: var(--blue); background: #f0f3ff; box-shadow: none; }
+      .panel-head { padding: 15px 14px 12px; }
+      .panel-body { padding: 0 14px 15px; }
+      .record-card { align-items: flex-start; flex-direction: column; }
+      .record-actions { width: 100%; justify-content: flex-end; }
+      .toast-wrap { right: 12px; bottom: 78px; }
+    }
+    @media print {
+      body { background: white; }
+      .sidebar, .topbar, .welcome-banner, .stats-grid, .content-grid, .section-toolbar, .attendance-summary, .notice, .mobile-bottom, .table-footer, .no-print { display: none !important; }
+      .app-shell { display: block; }
+      .main { padding: 0; }
+      #view-attendance { display: block !important; }
+      #view-attendance .panel { box-shadow: none; border: 0; }
+      #view-attendance .panel-head { padding: 0 0 12px; }
+      .attendance-table-wrap { border: 0; overflow: visible; }
+      table { min-width: 0; }
+      thead th, tbody td { padding: 6px 7px; font-size: 9px; }
+      .status-btn { padding: 2px 4px; font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l3 3v15H5V3h3Z"/><path d="M9 3v5h6V3M8 13l2.2 2.2L16 10"/></svg></div>
+        <div><div class="brand-name">Attendly</div><div class="brand-caption">Attendance workspace</div></div>
+      </div>
+      <div>
+        <div class="nav-label">Workspace</div>
+        <nav class="nav-list" aria-label="Main navigation">
+          <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Dashboard</button>
+          <button class="nav-btn" data-view="attendance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4h11a2 2 0 0 1 2 2v14H5V6a2 2 0 0 1 2-2"/><path d="M8 2v4M16 2v4M5 9h16M8 13l2 2 4-4"/></svg>Mark attendance</button>
+          <button class="nav-btn" data-view="records"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v17H4zM8 2v4M16 2v4M4 9h16"/><path d="M8 13h3M8 17h8"/></svg>Attendance records</button>
+          <button class="nav-btn" data-view="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.6V20"/></svg>Student directory</button>
+          <button class="nav-btn" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z" transform="translate(-1 -1)"/></svg>Settings & backup</button>
+        </nav>
+      </div>
+      <div class="sidebar-spacer"></div>
+      <div class="side-note"><div class="side-note-title">Your records stay yours</div><p>Attendance is saved in this browser on this device. Export a backup regularly to keep a separate copy.</p></div>
+      <div class="side-footer">ATTENDLY · STUDENT ATTENDANCE</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand"><div class="brand-mark" style="width:32px;height:32px;border-radius:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l3 3v15H5V3h3Z"/><path d="M9 3v5h6V3M8 13l2.2 2.2L16 10"/></svg></div>Attendly</div>
+        <div class="page-heading"><h1 id="pageTitle">Dashboard</h1><p id="pageSubtitle">A clear view of your attendance activity.</p></div>
+        <div class="top-actions"><div class="today-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span id="todayLabel"></span></div><button class="icon-btn" id="printBtn" title="Print current view" aria-label="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg></button></div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="welcome-banner">
+          <div class="welcome-copy"><div class="eyebrow">Your class, organised</div><h2>Good attendance starts with a clear record.</h2><p>Track every session, keep your roll list organised, and review attendance at a glance.</p></div>
+          <div class="banner-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 3v4M16 3v4M3 9h18M7 13h3M7 17h3M14 13l1.5 1.5L18 12"/></svg></div>
+          <div class="banner-action"><button class="btn btn-white" data-go="attendance">Take attendance <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-top"><span>Total students</span><span class="stat-icon si-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.6V20"/></svg></span></div><div class="stat-value" id="statTotal">79</div><div class="stat-foot">Across both roll-number batches</div></div>
+          <div class="stat-card"><div class="stat-top"><span>Present today</span><span class="stat-icon si-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg></span></div><div class="stat-value" id="statPresent">—</div><div class="stat-foot" id="statPresentFoot">No attendance marked yet</div></div>
+          <div class="stat-card"><div class="stat-top"><span>Absent today</span><span class="stat-icon si-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/></svg></span></div><div class="stat-value" id="statAbsent">—</div><div class="stat-foot" id="statAbsentFoot">Waiting for today's register</div></div>
+          <div class="stat-card"><div class="stat-top"><span>Attendance rate</span><span class="stat-icon si-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h17M8 16v-4M13 16V8M18 16V4"/></svg></span></div><div class="stat-value" id="statRate">—</div><div class="stat-foot" id="statRateFoot">Based on marked students</div></div>
+        </div>
+        <div class="content-grid">
+          <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Batch overview</h3><p class="panel-subtitle">Your registered roll-number groups</p></div><span class="student-count">79 STUDENTS</span></div><div class="panel-body"><div class="batch-list" id="batchOverview"></div></div></div>
+          <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Quick actions</h3><p class="panel-subtitle">Common attendance tasks</p></div></div><div class="panel-body"><div class="quick-actions"><button class="quick-action" data-go="attendance"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8l3 3v15H5V3h3Z"/><path d="M8 13l2 2 5-5"/></svg></span><strong>Mark attendance</strong><span>Open today's register</span></button><button class="quick-action" data-go="records"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v17H4zM8 2v4M16 2v4M4 9h16"/></svg></span><strong>View records</strong><span>Review previous sessions</span></button><button class="quick-action" data-go="students"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M17 11a3 3 0 1 0 0-6"/></svg></span><strong>Student directory</strong><span>Manage display names</span></button><button class="quick-action" data-go="settings"><span class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></span><strong>Export backup</strong><span>Keep a copy of your data</span></button></div></div></div>
+          <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Recent sessions</h3><p class="panel-subtitle">Latest saved attendance dates</p></div><button class="btn btn-outline btn-sm" data-go="records">All records</button></div><div class="panel-body"><div class="recent-list" id="recentList"></div></div></div>
+          <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Attendance note</h3><p class="panel-subtitle">How the percentage is calculated</p></div></div><div class="panel-body"><p style="margin:0;color:#8290a4;font-size:11px;line-height:1.7">Present students count as attended. Students marked <b>On leave</b> are excluded from the attendance-rate denominator. Unmarked students are not counted until a status is selected. Late arrivals are not a separate status in this register; use Present and record details in your own notes if needed.</p></div></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-attendance">
+        <div class="section-toolbar">
+          <div class="toolbar-left">
+            <div class="field"><label for="attendanceDate">Attendance date</label><input class="control" type="date" id="attendanceDate" /></div>
+            <div class="field"><label for="batchFilter">Roll-number batch</label><select class="control" id="batchFilter"><option value="all">All batches</option><option value="253">253xxx batch · 68</option><option value="263">263xxx batch · 11</option></select></div>
+          </div>
+          <div class="toolbar-right"><button class="btn btn-outline" id="markAllPresent">✓ Mark all present</button><button class="btn btn-outline" id="clearDay">Clear day</button><button class="btn btn-primary" id="saveAttendance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h12l4 4v14H3V3z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>Save register</button></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><div><h3 class="panel-title">Daily attendance register</h3><p class="panel-subtitle">Select a status for each roll number. Changes are saved in this browser.</p></div><div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="control" type="search" id="attendanceSearch" placeholder="Search roll no. or name" /></div></div>
+          <div class="panel-body">
+            <div class="attendance-summary" id="attendanceSummary"></div>
+            <div class="attendance-table-wrap"><table><thead><tr><th style="width:15%">Roll number</th><th style="width:29%">Student name</th><th style="width:15%">Batch</th><th>Status</th></tr></thead><tbody id="attendanceRows"></tbody></table></div>
+            <div class="table-footer"><span id="visibleCount">Showing 79 students</span><span>Tip: use the batch filter to take attendance group by group.</span></div>
+            <div class="notice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span><b>Data storage:</b> the register is stored locally in this browser. Keep a JSON backup from Settings & backup before clearing browser data or changing devices.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-records">
+        <div class="section-toolbar"><div class="toolbar-left"><div class="field"><label for="recordYear">Year</label><select class="control" id="recordYear"><option value="all">All years</option></select></div><div class="field"><label for="recordBatch">Batch</label><select class="control" id="recordBatch"><option value="all">All batches</option><option value="253">253xxx batch</option><option value="263">263xxx batch</option></select></div></div><div class="toolbar-right"><button class="btn btn-outline" id="exportRecordsCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Export CSV</button></div></div>
+        <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Saved attendance sessions</h3><p class="panel-subtitle">Each card represents one saved date.</p></div><span class="student-count" id="recordCount">0 SESSIONS</span></div><div class="panel-body"><div class="records-grid" id="recordsList"></div></div></div>
+      </section>
+
+      <section class="view" id="view-students">
+        <div class="section-toolbar"><div class="toolbar-left"><div class="field"><label for="studentBatch">Roll-number batch</label><select class="control" id="studentBatch"><option value="all">All batches</option><option value="253">253xxx batch · 68</option><option value="263">263xxx batch · 11</option></select></div></div><div class="toolbar-right"><div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="control" type="search" id="studentSearch" placeholder="Find a student" /></div><button class="btn btn-outline" id="resetNames">Reset display names</button></div></div>
+        <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Student directory</h3><p class="panel-subtitle">All roll numbers are preloaded. Names are optional and can be edited here.</p></div><span class="student-count">79 ENROLLED</span></div><div class="panel-body"><div class="student-grid" id="studentGrid"></div><div class="table-footer"><span>Names are saved automatically as you edit them.</span><span id="studentVisibleCount">79 students</span></div></div></div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="settings-grid">
+          <div class="settings-card"><h3>Download a full backup</h3><p>Save the student directory and all attendance sessions as a JSON file. This is the recommended way to protect your records.</p><div class="settings-actions"><button class="btn btn-primary" id="downloadBackup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Download JSON backup</button></div></div>
+          <div class="settings-card"><h3>Restore from backup</h3><p>Load a previously downloaded Attendly JSON backup. Restoring replaces the attendance data currently stored in this browser.</p><div class="settings-actions"><label class="btn btn-outline file-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></svg>Choose backup file<input type="file" id="restoreFile" accept=".json,application/json" /></label></div></div>
+          <div class="settings-card"><h3>Export attendance as CSV</h3><p>Export one row per student per saved date. CSV files can be opened in Excel, Google Sheets, and other spreadsheet applications.</p><div class="settings-actions"><button class="btn btn-outline" id="downloadCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Download all attendance CSV</button></div></div>
+          <div class="settings-card"><h3>Print a register</h3><p>Open Mark attendance, choose the date, and print a clean register for a paper copy or classroom filing.</p><div class="settings-actions"><button class="btn btn-outline" id="printRegister"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></svg>Open printable register</button></div></div>
+          <div class="settings-card" style="grid-column:1/-1"><h3>Storage information</h3><p id="storageInfo">Checking local storage…</p><div class="settings-actions"><button class="btn btn-danger" id="clearAllData">Clear all attendance data</button></div></div>
+        </div>
+        <div class="notice" style="margin-top:16px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Attendly is a self-contained offline-first website. It does not send attendance information to a server. Data is tied to this browser profile and device; it does not automatically sync between phones or computers.</span></div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="mobile-bottom" aria-label="Mobile navigation">
+    <button class="nav-btn active" data-view="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>Home</button>
+    <button class="nav-btn" data-view="attendance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4h11a2 2 0 0 1 2 2v14H5V6a2 2 0 0 1 2-2"/><path d="M8 2v4M16 2v4M5 9h16M8 13l2 2 4-4"/></svg>Mark</button>
+    <button class="nav-btn" data-view="records"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v17H4zM8 2v4M16 2v4M4 9h16"/></svg>Records</button>
+    <button class="nav-btn" data-view="students"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.6V20"/></svg>Students</button>
+    <button class="nav-btn" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg>Settings</button>
+  </nav>
+
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><h3 id="modalTitle">Are you sure?</h3><p id="modalMessage">This action cannot be undone.</p><div class="modal-actions"><button class="btn btn-outline" id="modalCancel">Cancel</button><button class="btn btn-danger" id="modalConfirm">Continue</button></div></div></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'attendly_workspace_v1';
+      const students = [
+        ...Array.from({length: 68}, (_, i) => ({ roll: String(253001 + i), batch: '253', name: `Student ${String(i + 1).padStart(3, '0')}` })),
+        ...Array.from({length: 11}, (_, i) => ({ roll: String(263301 + i), batch: '263', name: `Student ${String(i + 69).padStart(3, '0')}` }))
+      ];
+      const byRoll = new Map(students.map(s => [s.roll, s]));
+      const $ = id => document.getElementById(id);
+      const localDate = (date = new Date()) => {
+        const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, '0'); const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      };
+      const parseDate = value => {
+        const [y,m,d] = value.split('-').map(Number);
+        return new Date(y, m - 1, d, 12, 0, 0);
+      };
+      const prettyDate = value => parseDate(value).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+      const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const defaultState = () => ({ version: 1, names: Object.fromEntries(students.map(s => [s.roll, s.name])), sessions: {} });
+      let state = loadState();
+      let currentView = 'dashboard';
+      let confirmCallback = null;
+      let selectedDate = localDate();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object' || !parsed.sessions || typeof parsed.sessions !== 'object') return defaultState();
+          const fresh = defaultState();
+          if (parsed.names && typeof parsed.names === 'object') {
+            for (const student of students) if (typeof parsed.names[student.roll] === 'string') fresh.names[student.roll] = parsed.names[student.roll];
+          }
+          for (const [date, record] of Object.entries(parsed.sessions)) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !record || typeof record !== 'object') continue;
+            const clean = {};
+            for (const student of students) {
+              const status = record[student.roll];
+              if (['present', 'absent', 'leave'].includes(status)) clean[student.roll] = status;
+            }
+            if (Object.keys(clean).length) fresh.sessions[date] = clean;
+          }
+          return fresh;
+        } catch (error) {
+          console.warn('Attendly could not read saved data:', error);
+          return defaultState();
+        }
+      }
+      function persist(show = false) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (show) toast('Attendance register saved on this device.');
+          updateStorageInfo();
+          return true;
+        } catch (error) {
+          toast('Could not save. Your browser storage may be full or disabled.', true);
+          return false;
+        }
+      }
+      function getRecord(date) { return state.sessions[date] || {}; }
+      function getCounts(record, filter = 'all') {
+        const group = students.filter(s => filter === 'all' || s.batch === filter);
+        const counts = {present:0, absent:0, leave:0, unmarked:0, total:group.length};
+        for (const s of group) {
+          const status = record[s.roll];
+          if (status && counts[status] !== undefined) counts[status]++;
+          else counts.unmarked++;
+        }
+        const denominator = counts.present + counts.absent;
+        counts.rate = denominator ? Math.round(counts.present / denominator * 100) : null;
+        return counts;
+      }
+      function toast(message, error = false) {
+        const el = document.createElement('div'); el.className = 'toast';
+        el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="${error ? 'M12 8v5m0 4h.01M5 20h14L12 4 5 20Z' : 'm5 12 4 4L19 6'}"/></svg><span>${escapeHtml(message)}</span>`;
+        $('toastWrap').appendChild(el); setTimeout(() => el.remove(), 3200);
+      }
+      function askConfirm(title, message, callback, confirmText = 'Continue') {
+        $('modalTitle').textContent = title; $('modalMessage').textContent = message; $('modalConfirm').textContent = confirmText;
+        confirmCallback = callback; $('confirmModal').classList.add('open');
+      }
+      function closeModal() { $('confirmModal').classList.remove('open'); confirmCallback = null; }
+      $('modalCancel').addEventListener('click', closeModal);
+      $('modalConfirm').addEventListener('click', () => { const fn = confirmCallback; closeModal(); if (fn) fn(); });
+      $('confirmModal').addEventListener('click', e => { if (e.target === $('confirmModal')) closeModal(); });
+
+      const viewMeta = {
+        dashboard: ['Dashboard', 'A clear view of your attendance activity.'],
+        attendance: ['Mark attendance', 'Record the daily status of every student.'],
+        records: ['Attendance records', 'Review and export saved attendance sessions.'],
+        students: ['Student directory', 'Your complete roll-number list in one place.'],
+        settings: ['Settings & backup', 'Protect and manage your attendance data.']
+      };
+      function navigate(view) {
+        if (!viewMeta[view]) return;
+        currentView = view;
+        document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === `view-${view}`));
+        document.querySelectorAll('[data-view]').forEach(el => el.classList.toggle('active', el.dataset.view === view));
+        $('pageTitle').textContent = viewMeta[view][0]; $('pageSubtitle').textContent = viewMeta[view][1];
+        if (view === 'dashboard') renderDashboard();
+        if (view === 'attendance') renderAttendance();
+        if (view === 'records') renderRecords();
+        if (view === 'students') renderStudents();
+        if (view === 'settings') updateStorageInfo();
+        window.scrollTo({top:0, behavior:'smooth'});
+      }
+      document.querySelectorAll('[data-view]').forEach(el => el.addEventListener('click', () => navigate(el.dataset.view)));
+      document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => navigate(el.dataset.go)));
+
+      function renderDashboard() {
+        const todayRecord = getRecord(localDate()); const c = getCounts(todayRecord);
+        $('statTotal').textContent = students.length;
+        $('statPresent').textContent = Object.keys(todayRecord).length ? c.present : '—';
+        $('statAbsent').textContent = Object.keys(todayRecord).length ? c.absent : '—';
+        $('statRate').textContent = c.rate === null ? '—' : `${c.rate}%`;
+        $('statPresentFoot').textContent = Object.keys(todayRecord).length ? `${c.present} students marked present` : 'No attendance marked yet';
+        $('statAbsentFoot').textContent = Object.keys(todayRecord).length ? `${c.leave} on leave · ${c.unmarked} unmarked` : 'Waiting for today’s register';
+        $('statRateFoot').textContent = c.rate === null ? 'Based on marked students' : `${c.present + c.absent} students included`;
+        $('batchOverview').innerHTML = ['253','263'].map(batch => {
+          const count = getCounts(todayRecord, batch); const label = batch === '253' ? '253xxx batch' : '263xxx batch';
+          const pct = count.rate === null ? 0 : count.rate;
+          return `<div class="batch-row"><div><div class="batch-label">${label}</div><div class="batch-meta">${count.total} registered students · ${count.present} present · ${count.absent} absent</div></div><div class="batch-count">${count.rate === null ? '—' : pct + '%'}</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+        }).join('');
+        const dates = Object.keys(state.sessions).sort((a,b) => b.localeCompare(a)).slice(0,4);
+        $('recentList').innerHTML = dates.length ? dates.map(date => {
+          const count = getCounts(getRecord(date)); const totalMarked = count.present + count.absent + count.leave;
+          return `<div class="recent-item"><div><div class="recent-date">${prettyDate(date)}</div><div class="recent-detail">${count.present} present · ${count.absent} absent · ${count.leave} on leave</div></div><span class="recent-chip">${totalMarked}/${students.length} marked</span></div>`;
+        }).join('') : `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18"/></svg>No saved sessions yet. Your first register will appear here.</div>`;
+      }
+
+      function renderAttendance() {
+        $('attendanceDate').value = selectedDate;
+        const filter = $('batchFilter').value; const search = $('attendanceSearch').value.trim().toLowerCase();
+        const record = getRecord(selectedDate); const count = getCounts(record, filter);
+        $('attendanceSummary').innerHTML = `<span class="summary-pill pill-present">Present <b>${count.present}</b></span><span class="summary-pill pill-absent">Absent <b>${count.absent}</b></span><span class="summary-pill pill-leave">On leave <b>${count.leave}</b></span><span class="summary-pill pill-unmarked">Unmarked <b>${count.unmarked}</b></span>`;
+        const filtered = students.filter(s => (filter === 'all' || s.batch === filter) && (s.roll.includes(search) || (state.names[s.roll] || '').toLowerCase().includes(search)));
+        $('attendanceRows').innerHTML = filtered.map(s => {
+          const status = record[s.roll] || '';
+          return `<tr><td class="roll">${s.roll}</td><td class="student-name">${escapeHtml(state.names[s.roll] || s.name)}</td><td><span class="cohort-tag">${s.batch === '253' ? '253 batch' : '263 batch'}</span></td><td><div class="status-control" role="group" aria-label="Attendance status for ${s.roll}"><button class="status-btn ${status === 'present' ? 'selected present' : ''}" data-roll="${s.roll}" data-status="present" aria-pressed="${status === 'present'}">Present</button><button class="status-btn ${status === 'absent' ? 'selected absent' : ''}" data-roll="${s.roll}" data-status="absent" aria-pressed="${status === 'absent'}">Absent</button><button class="status-btn ${status === 'leave' ? 'selected leave' : ''}" data-roll="${s.roll}" data-status="leave" aria-pressed="${status === 'leave'}">Leave</button></div></td></tr>`;
+        }).join('') || `<tr><td colspan="4"><div class="empty-state">No students match this search.</div></td></tr>`;
+        $('visibleCount').textContent = `Showing ${filtered.length} of ${count.total} students`;
+        $('attendanceRows').querySelectorAll('[data-roll]').forEach(btn => btn.addEventListener('click', () => setStatus(btn.dataset.roll, btn.dataset.status)));
+      }
+      function setStatus(roll, status) {
+        if (!byRoll.has(roll)) return;
+        if (!state.sessions[selectedDate]) state.sessions[selectedDate] = {};
+        const record = state.sessions[selectedDate];
+        if (record[roll] === status) delete record[roll]; else record[roll] = status;
+        if (!Object.keys(record).length) delete state.sessions[selectedDate];
+        persist(false); renderAttendance();
+      }
+      $('attendanceDate').addEventListener('change', e => { if (e.target.value) { selectedDate = e.target.value; renderAttendance(); } });
+      $('batchFilter').addEventListener('change', renderAttendance);
+      $('attendanceSearch').addEventListener('input', renderAttendance);
+      $('markAllPresent').addEventListener('click', () => {
+        if (!state.sessions[selectedDate]) state.sessions[selectedDate] = {};
+        const record = state.sessions[selectedDate];
+        students.filter(s => $('batchFilter').value === 'all' || s.batch === $('batchFilter').value).forEach(s => record[s.roll] = 'present');
+        persist(false); renderAttendance(); toast('Selected students marked present.');
+      });
+      $('clearDay').addEventListener('click', () => askConfirm('Clear this register?', `Remove all attendance marks for ${prettyDate(selectedDate)}? This will not affect other dates.`, () => { delete state.sessions[selectedDate]; persist(); renderAttendance(); toast('Register cleared.'); }, 'Clear register'));
+      $('saveAttendance').addEventListener('click', () => { if (persist(true)) { renderDashboard(); } });
+
+      function renderRecords() {
+        const year = $('recordYear').value; const batch = $('recordBatch').value;
+        const years = [...new Set(Object.keys(state.sessions).map(d => d.slice(0,4)))].sort((a,b) => b.localeCompare(a));
+        const selectedYear = year;
+        $('recordYear').innerHTML = `<option value="all">All years</option>${years.map(y => `<option value="${y}">${y}</option>`).join('')}`;
+        $('recordYear').value = years.includes(selectedYear) || selectedYear === 'all' ? selectedYear : 'all';
+        const dates = Object.keys(state.sessions).sort((a,b) => b.localeCompare(a)).filter(date => $('recordYear').value === 'all' || date.startsWith($('recordYear').value));
+        $('recordCount').textContent = `${dates.length} SESSION${dates.length === 1 ? '' : 'S'}`;
+        $('recordsList').innerHTML = dates.length ? dates.map(date => {
+          const c = getCounts(getRecord(date), batch); const marked = c.present + c.absent + c.leave;
+          const percent = c.rate === null ? 'Not calculated' : `${c.rate}% attendance`;
+          return `<article class="record-card"><div><div class="record-date">${prettyDate(date)}</div><div class="record-meta">${marked} of ${c.total} students marked · ${percent}</div><div class="record-stats"><span class="summary-pill pill-present">P ${c.present}</span><span class="summary-pill pill-absent">A ${c.absent}</span><span class="summary-pill pill-leave">L ${c.leave}</span><span class="summary-pill pill-unmarked">— ${c.unmarked}</span></div></div><div class="record-actions"><button class="btn btn-soft btn-sm" data-open-date="${date}">Open register</button><button class="icon-btn" style="width:32px;height:32px" data-delete-date="${date}" title="Delete session" aria-label="Delete ${date}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3"/></svg></button></div></article>`;
+        }).join('') : `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v17H4zM8 2v4M16 2v4M4 9h16"/></svg>No saved attendance sessions match these filters.</div>`;
+        $('recordsList').querySelectorAll('[data-open-date]').forEach(btn => btn.addEventListener('click', () => { selectedDate = btn.dataset.openDate; navigate('attendance'); }));
+        $('recordsList').querySelectorAll('[data-delete-date]').forEach(btn => btn.addEventListener('click', () => { const date = btn.dataset.deleteDate; askConfirm('Delete this session?', `Permanently delete the attendance saved for ${prettyDate(date)}?`, () => { delete state.sessions[date]; persist(); renderRecords(); renderDashboard(); toast('Attendance session deleted.'); }, 'Delete session'); }));
+      }
+      $('recordYear').addEventListener('change', renderRecords);
+      $('recordBatch').addEventListener('change', renderRecords);
+
+      function renderStudents() {
+        const filter = $('studentBatch').value; const search = $('studentSearch').value.trim().toLowerCase();
+        const filtered = students.filter(s => (filter === 'all' || s.batch === filter) && (s.roll.includes(search) || (state.names[s.roll] || '').toLowerCase().includes(search)));
+        $('studentGrid').innerHTML = filtered.map((s, i) => `<div class="student-card"><div class="avatar">${s.batch}</div><div class="student-card-main"><input type="text" maxlength="48" aria-label="Name for roll ${s.roll}" data-name-roll="${s.roll}" value="${escapeHtml(state.names[s.roll] || s.name)}" /><small>Roll no. ${s.roll}</small></div></div>`).join('') || `<div class="empty-state" style="grid-column:1/-1">No students found.</div>`;
+        $('studentVisibleCount').textContent = `${filtered.length} of ${students.length} students`;
+        $('studentGrid').querySelectorAll('[data-name-roll]').forEach(input => {
+          input.addEventListener('change', () => { const roll = input.dataset.nameRoll; state.names[roll] = input.value.trim() || byRoll.get(roll).name; persist(false); toast('Student name updated.'); if (currentView === 'attendance') renderAttendance(); });
+          input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+        });
+      }
+      $('studentBatch').addEventListener('change', renderStudents);
+      $('studentSearch').addEventListener('input', renderStudents);
+      $('resetNames').addEventListener('click', () => askConfirm('Reset all display names?', 'All student names will return to their default labels. Attendance records will not be changed.', () => { state.names = defaultState().names; persist(); renderStudents(); toast('Student display names reset.'); }, 'Reset names'));
+
+      function csvCell(value) { const text = String(value ?? ''); return `"${text.replace(/"/g, '""')}"`; }
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], {type:mime}); const url = URL.createObjectURL(blob); const a = document.createElement('a');
+        a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1200);
+      }
+      function exportCsv() {
+        const rows = [['Date','Roll Number','Student Name','Batch','Status']];
+        Object.keys(state.sessions).sort().forEach(date => {
+          const record = state.sessions[date];
+          students.forEach(s => rows.push([date, s.roll, state.names[s.roll] || s.name, s.batch, record[s.roll] || 'Unmarked']));
+        });
+        const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+        downloadFile(`attendly-attendance-${localDate()}.csv`, csv, 'text/csv;charset=utf-8'); toast('Attendance CSV exported.');
+      }
+      function exportDayCsv() {
+        const record = getRecord(selectedDate); const rows = [['Date','Roll Number','Student Name','Batch','Status']];
+        students.forEach(s => rows.push([selectedDate, s.roll, state.names[s.roll] || s.name, s.batch, record[s.roll] || 'Unmarked']));
+        downloadFile(`attendance-${selectedDate}.csv`, '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8'); toast('Daily attendance CSV exported.');
+      }
+      function exportBackup() {
+        const backup = { app: 'Attendly', version: 1, exportedAt: new Date().toISOString(), roster: students.map(s => ({roll:s.roll,batch:s.batch})), data: state };
+        downloadFile(`attendly-backup-${localDate()}.json`, JSON.stringify(backup, null, 2), 'application/json'); toast('JSON backup downloaded.');
+      }
+      $('downloadBackup').addEventListener('click', exportBackup);
+      $('downloadCsv').addEventListener('click', exportCsv);
+      $('exportRecordsCsv').addEventListener('click', exportCsv);
+      $('restoreFile').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result); const incoming = parsed.data || parsed;
+            if (!incoming || !incoming.sessions || typeof incoming.sessions !== 'object') throw new Error('Invalid backup');
+            askConfirm('Restore this backup?', 'The current local names and attendance sessions will be replaced with the selected backup.', () => {
+              const clean = defaultState();
+              if (incoming.names && typeof incoming.names === 'object') for (const s of students) if (typeof incoming.names[s.roll] === 'string') clean.names[s.roll] = incoming.names[s.roll];
+              for (const [date, rec] of Object.entries(incoming.sessions)) {
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !rec || typeof rec !== 'object') continue;
+                const target = {}; for (const s of students) if (['present','absent','leave'].includes(rec[s.roll])) target[s.roll] = rec[s.roll];
+                if (Object.keys(target).length) clean.sessions[date] = target;
+              }
+              state = clean; persist(); renderDashboard(); if (currentView === 'records') renderRecords(); if (currentView === 'students') renderStudents(); toast('Backup restored successfully.');
+            }, 'Restore data');
+          } catch (err) { toast('That file is not a valid Attendly backup.', true); }
+          e.target.value = '';
+        };
+        reader.onerror = () => { toast('Could not read the selected file.', true); e.target.value = ''; };
+        reader.readAsText(file);
+      });
+      $('printBtn').addEventListener('click', () => window.print());
+      $('printRegister').addEventListener('click', () => { navigate('attendance'); setTimeout(() => window.print(), 250); });
+      $('clearAllData').addEventListener('click', () => askConfirm('Clear all saved data?', 'This permanently removes every saved attendance session and all custom student names from this browser. Download a backup first if you may need these records.', () => { state = defaultState(); persist(); selectedDate = localDate(); renderDashboard(); renderRecords(); renderStudents(); toast('All local attendance data cleared.'); }, 'Clear all data'));
+
+      function updateStorageInfo() {
+        let size = 0; try { size = new Blob([JSON.stringify(state)]).size; } catch (_) {}
+        const sessions = Object.keys(state.sessions).length;
+        $('storageInfo').textContent = `This browser currently stores ${sessions} attendance session${sessions === 1 ? '' : 's'}, ${students.length} roll numbers, and ${Math.round(size / 1024 * 10) / 10} KB of data. No account or internet connection is required to use the register.`;
+      }
+
+      // Initialise date controls and year filter, then paint the workspace.
+      $('todayLabel').textContent = new Date().toLocaleDateString(undefined, {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+      $('attendanceDate').value = selectedDate;
+      const yearSelect = $('recordYear'); const knownYears = [...new Set(Object.keys(state.sessions).map(d => d.slice(0,4)))].sort((a,b) => b.localeCompare(a));
+      knownYears.forEach(y => { const option = document.createElement('option'); option.value = y; option.textContent = y; yearSelect.appendChild(option); });
+      renderDashboard(); renderAttendance(); updateStorageInfo();
+    })();
+  </script>
+</body>
+</html>
