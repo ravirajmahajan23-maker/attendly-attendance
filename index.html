@@ -201,6 +201,37 @@
     .student-card input:focus { border-bottom: 1px solid #a7b3ff; }
     .student-card small { color: #96a1b1; font-size: 9px; }
     .student-count { border-radius: 8px; padding: 6px 9px; background: #f5f7fb; color: #718096; font-size: 9px; font-weight: 800; }
+    .student-card { align-items: flex-start; }
+    .student-card-main { display: grid; gap: 7px; }
+    .student-name-label { display: grid; gap: 3px; color: #8995a7; font-size: 9px; font-weight: 750; }
+    .student-name-label input { border-bottom: 1px solid #edf0f5; padding: 4px 0 6px; }
+    .student-metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 5px; padding: 8px; background: #f7f9fd; border: 1px solid #edf1f6; border-radius: 9px; }
+    .student-metrics > div { display: grid; gap: 2px; min-width: 0; text-align: center; }
+    .student-metrics b, .student-rate { color: #33445d; font-size: 12px; font-weight: 850; }
+    .student-metrics .student-rate { color: #3157d5; font-size: 15px; }
+    .student-metrics small { color: #929eaf; font-size: 8px; }
+    .student-batch-row { display: grid; gap: 4px; color: #8995a7; font-size: 9px; font-weight: 750; }
+    .student-batch-select { width: 100%; min-width: 0; }
+    .student-delete { justify-self: start; }
+    .batch-editor, .add-student-panel { margin-bottom: 14px; }
+    .batch-editor-fields { display: grid; grid-template-columns: 1fr; gap: 9px; margin: 12px 0; }
+    .batch-editor-row { display: grid; grid-template-columns: minmax(105px,.7fr) minmax(150px,1.2fr) auto; gap: 8px; align-items: end; }
+    .batch-editor-row .field { min-width: 0; }
+    .batch-code { background: #eef1ff; color: #4b60d4; border-radius: 8px; padding: 9px 8px; text-align: center; font-weight: 850; font-size: 11px; }
+    .add-student-form { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) auto; gap: 10px; align-items: end; }
+    .add-student-form .control { width: 100%; }
+    .batch-create-form { display: grid; grid-template-columns: minmax(110px,.75fr) minmax(150px,1.2fr) auto; gap: 9px; align-items: end; padding-top: 12px; border-top: 1px solid var(--line); }
+    .batch-create-form .control { width: 100%; }
+    .site-credit { text-align: center; padding: 22px 14px 24px; color: #8a96a8; font-size: 10px; letter-spacing: .45px; background: #f3f6fb; }
+    .site-credit strong { color: #4356c6; font-weight: 850; letter-spacing: 1px; margin-left: 3px; }
+    @media (max-width: 720px) {
+      .add-student-form, .batch-editor-fields, .batch-create-form { grid-template-columns: 1fr; }
+      .add-student-form > button, .batch-create-form > button { width: 100%; }
+      .batch-editor-row { grid-template-columns: 1fr; padding: 10px; border: 1px solid var(--line); border-radius: 10px; }
+      .student-card { grid-template-columns: 38px minmax(0,1fr); }
+      .site-credit { padding-bottom: 100px; }
+    }
+
     .settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
     .settings-card { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
     .settings-card h3 { margin: 0 0 5px; font-size: 13px; }
@@ -328,7 +359,7 @@
         <div class="section-toolbar">
           <div class="toolbar-left">
             <div class="field"><label for="attendanceDate">Attendance date</label><input class="control" type="date" id="attendanceDate" /></div>
-            <div class="field"><label for="batchFilter">Roll-number batch</label><select class="control" id="batchFilter"><option value="all">All batches</option><option value="253">253xxx batch · 68</option><option value="263">263xxx batch · 11</option></select></div>
+            <div class="field"><label for="batchFilter">Roll-number batch</label><select class="control" id="batchFilter"><option value="all">All batches</option></select></div>
           </div>
           <div class="toolbar-right"><button class="btn btn-outline" id="markAllPresent">✓ Mark all present</button><button class="btn btn-outline" id="clearDay">Clear day</button><button class="btn btn-primary" id="saveAttendance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h12l4 4v14H3V3z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg>Save register</button></div>
         </div>
@@ -344,13 +375,43 @@
       </section>
 
       <section class="view" id="view-records">
-        <div class="section-toolbar"><div class="toolbar-left"><div class="field"><label for="recordYear">Year</label><select class="control" id="recordYear"><option value="all">All years</option></select></div><div class="field"><label for="recordBatch">Batch</label><select class="control" id="recordBatch"><option value="all">All batches</option><option value="253">253xxx batch</option><option value="263">263xxx batch</option></select></div></div><div class="toolbar-right"><button class="btn btn-outline" id="exportRecordsCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Export CSV</button></div></div>
+        <div class="section-toolbar"><div class="toolbar-left"><div class="field"><label for="recordYear">Year</label><select class="control" id="recordYear"><option value="all">All years</option></select></div><div class="field"><label for="recordBatch">Batch</label><select class="control" id="recordBatch"><option value="all">All batches</option></select></div></div><div class="toolbar-right"><button class="btn btn-outline" id="exportRecordsCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Export CSV</button></div></div>
         <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Saved attendance sessions</h3><p class="panel-subtitle">Each card represents one saved date.</p></div><span class="student-count" id="recordCount">0 SESSIONS</span></div><div class="panel-body"><div class="records-grid" id="recordsList"></div></div></div>
       </section>
 
       <section class="view" id="view-students">
-        <div class="section-toolbar"><div class="toolbar-left"><div class="field"><label for="studentBatch">Roll-number batch</label><select class="control" id="studentBatch"><option value="all">All batches</option><option value="253">253xxx batch · 68</option><option value="263">263xxx batch · 11</option></select></div></div><div class="toolbar-right"><div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="control" type="search" id="studentSearch" placeholder="Find a student" /></div><button class="btn btn-outline" id="resetNames">Reset display names</button></div></div>
-        <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Student directory</h3><p class="panel-subtitle">All roll numbers are preloaded. Names are optional and can be edited here.</p></div><span class="student-count">79 ENROLLED</span></div><div class="panel-body"><div class="student-grid" id="studentGrid"></div><div class="table-footer"><span>Names are saved automatically as you edit them.</span><span id="studentVisibleCount">79 students</span></div></div></div>
+        <div class="section-toolbar">
+          <div class="toolbar-left"><div class="field"><label for="studentBatch">Batch filter</label><select class="control" id="studentBatch"><option value="all">All batches</option></select></div></div>
+          <div class="toolbar-right">
+            <div class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="control" type="search" id="studentSearch" placeholder="Find by roll number or name" /></div>
+            <button class="btn btn-outline" id="toggleBatchEditor">Edit batch names</button>
+            <button class="btn btn-primary" id="toggleAddStudent">＋ Add student</button>
+            <button class="btn btn-outline" id="exportStudentReport">Export student report</button>
+            <button class="btn btn-outline" id="resetNames">Reset names</button>
+          </div>
+        </div>
+        <div class="settings-card batch-editor hidden" id="batchEditor">
+          <h3>Edit and manage batches</h3><p>Edit the batch code (for example, 263) and its display name. Changing a code updates the batch assignment for its students without changing their roll numbers or attendance history. You can also add a new batch or delete an empty batch.</p>
+          <div id="batchEditorFields" class="batch-editor-fields"></div>
+          <div class="settings-actions"><button class="btn btn-primary" id="saveBatchNames">Save batch changes</button><button class="btn btn-outline" id="closeBatchEditor">Close editor</button></div>
+          <form id="newBatchForm" class="batch-create-form">
+            <div class="field"><label for="newBatchCode">New batch code</label><input class="control" id="newBatchCode" type="text" inputmode="numeric" pattern="[0-9]{1,12}" maxlength="12" placeholder="e.g. 273" required /></div>
+            <div class="field"><label for="newBatchName">Batch display name</label><input class="control" id="newBatchName" type="text" maxlength="50" placeholder="e.g. 2027 Batch" required /></div>
+            <button class="btn btn-soft" type="submit">＋ Add batch</button>
+          </form>
+        </div>
+        <div class="settings-card add-student-panel hidden" id="addStudentPanel">
+          <h3>Add a student</h3><p>Enter a unique numeric roll number, optional name, and batch. The student will appear in attendance registers immediately.</p>
+          <form id="addStudentForm" class="add-student-form">
+            <div class="field"><label for="newStudentRoll">Roll number</label><input class="control" id="newStudentRoll" type="text" inputmode="numeric" pattern="[0-9]{3,20}" maxlength="20" placeholder="e.g. 263312" required /></div>
+            <div class="field"><label for="newStudentName">Student name (optional)</label><input class="control" id="newStudentName" type="text" maxlength="48" placeholder="Enter student name" /></div>
+            <div class="field"><label for="newStudentBatch">Batch</label><select class="control" id="newStudentBatch" required></select></div>
+            <button class="btn btn-primary" type="submit">Add to student list</button>
+          </form>
+        </div>
+        <div class="panel"><div class="panel-head"><div><h3 class="panel-title">Student directory &amp; attendance summary</h3><p class="panel-subtitle">Edit each student's name or batch. Attendance percentage updates from saved sessions automatically.</p></div><span class="student-count" id="studentTotalLabel">79 ENROLLED</span></div>
+          <div class="panel-body"><div class="student-grid" id="studentGrid"></div><div class="table-footer"><span>Attendance % = Present ÷ (Present + Absent) × 100. Leave and unmarked dates are excluded.</span><span id="studentVisibleCount">79 students</span></div></div>
+        </div>
       </section>
 
       <section class="view" id="view-settings">
@@ -374,34 +435,75 @@
     <button class="nav-btn" data-view="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg>Settings</button>
   </nav>
 
+  <footer class="site-credit">Designed and Developed by <strong>RAVIRAJ MAHAJAN</strong></footer>
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
   <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal"><h3 id="modalTitle">Are you sure?</h3><p id="modalMessage">This action cannot be undone.</p><div class="modal-actions"><button class="btn btn-outline" id="modalCancel">Cancel</button><button class="btn btn-danger" id="modalConfirm">Continue</button></div></div></div>
 
-  <script>
+<script>
     (() => {
       'use strict';
       const STORAGE_KEY = 'attendly_workspace_v1';
-      const students = [
+      const initialStudents = [
         ...Array.from({length: 68}, (_, i) => ({ roll: String(253001 + i), batch: '253', name: `Student ${String(i + 1).padStart(3, '0')}` })),
         ...Array.from({length: 11}, (_, i) => ({ roll: String(263301 + i), batch: '263', name: `Student ${String(i + 69).padStart(3, '0')}` }))
       ];
-      const byRoll = new Map(students.map(s => [s.roll, s]));
       const $ = id => document.getElementById(id);
       const localDate = (date = new Date()) => {
         const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, '0'); const d = String(date.getDate()).padStart(2, '0');
         return `${y}-${m}-${d}`;
       };
-      const parseDate = value => {
-        const [y,m,d] = value.split('-').map(Number);
-        return new Date(y, m - 1, d, 12, 0, 0);
-      };
+      const parseDate = value => { const [y,m,d] = value.split('-').map(Number); return new Date(y, m - 1, d, 12, 0, 0); };
       const prettyDate = value => parseDate(value).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-      const escapeHtml = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-      const defaultState = () => ({ version: 1, names: Object.fromEntries(students.map(s => [s.roll, s.name])), sessions: {} });
-      let state = loadState();
-      let currentView = 'dashboard';
-      let confirmCallback = null;
-      let selectedDate = localDate();
+      const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const defaultState = () => ({
+        version: 2,
+        roster: initialStudents.map(s => ({roll:s.roll, batch:s.batch})),
+        batchNames: { '253': '253 Batch', '263': '263 Batch' },
+        names: Object.fromEntries(initialStudents.map(s => [s.roll, s.name])),
+        sessions: {}
+      });
+
+      function cleanRoster(rawRoster) {
+        if (!Array.isArray(rawRoster)) return null;
+        const seen = new Set();
+        const clean = [];
+        for (const item of rawRoster) {
+          if (!item || typeof item !== 'object') continue;
+          const roll = String(item.roll ?? '').trim();
+          const batch = String(item.batch ?? '').trim();
+          if (!/^\d{3,20}$/.test(roll) || !/^\d{1,12}$/.test(batch) || seen.has(roll)) continue;
+          seen.add(roll); clean.push({roll, batch, name: typeof item.name === 'string' ? item.name : ''});
+        }
+        return clean;
+      }
+
+      function sanitizeState(source, rosterOverride) {
+        const base = defaultState();
+        const roster = cleanRoster(rosterOverride ?? source.roster) ?? base.roster.map(s => ({...s}));
+        const batchNames = {...base.batchNames};
+        if (source.batchNames && typeof source.batchNames === 'object') {
+          for (const [code, label] of Object.entries(source.batchNames)) {
+            if (/^\d{1,12}$/.test(code) && typeof label === 'string' && label.trim()) batchNames[code] = label.trim().slice(0, 50);
+          }
+        }
+        for (const student of roster) if (!batchNames[student.batch]) batchNames[student.batch] = `${student.batch} Batch`;
+        const names = {};
+        roster.forEach((student, index) => {
+          const stored = source.names && typeof source.names[student.roll] === 'string' ? source.names[student.roll] : student.name;
+          names[student.roll] = String(stored || `Student ${String(index + 1).padStart(3, '0')}`).slice(0, 48);
+        });
+        const sessions = {};
+        if (source.sessions && typeof source.sessions === 'object') {
+          const validRolls = new Set(roster.map(s => s.roll));
+          for (const [date, record] of Object.entries(source.sessions)) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !record || typeof record !== 'object') continue;
+            const clean = {};
+            for (const roll of validRolls) if (['present','absent','leave'].includes(record[roll])) clean[roll] = record[roll];
+            if (Object.keys(clean).length) sessions[date] = clean;
+          }
+        }
+        return {version:2, roster:roster.map(s => ({roll:s.roll,batch:s.batch})), batchNames, names, sessions};
+      }
 
       function loadState() {
         try {
@@ -409,35 +511,60 @@
           if (!raw) return defaultState();
           const parsed = JSON.parse(raw);
           if (!parsed || typeof parsed !== 'object' || !parsed.sessions || typeof parsed.sessions !== 'object') return defaultState();
-          const fresh = defaultState();
-          if (parsed.names && typeof parsed.names === 'object') {
-            for (const student of students) if (typeof parsed.names[student.roll] === 'string') fresh.names[student.roll] = parsed.names[student.roll];
-          }
-          for (const [date, record] of Object.entries(parsed.sessions)) {
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !record || typeof record !== 'object') continue;
-            const clean = {};
-            for (const student of students) {
-              const status = record[student.roll];
-              if (['present', 'absent', 'leave'].includes(status)) clean[student.roll] = status;
-            }
-            if (Object.keys(clean).length) fresh.sessions[date] = clean;
-          }
-          return fresh;
+          // Backward-compatible migration: version 1 backups had names/sessions but no saved roster.
+          return sanitizeState(parsed, parsed.roster);
         } catch (error) {
           console.warn('Attendly could not read saved data:', error);
           return defaultState();
         }
       }
+
+      let state = loadState();
+      let students = [];
+      let byRoll = new Map();
+      let currentView = 'dashboard';
+      let confirmCallback = null;
+      let selectedDate = localDate();
+
+      function syncRoster() {
+        students = state.roster.map((item, index) => ({
+          roll: item.roll, batch: item.batch,
+          name: state.names[item.roll] || `Student ${String(index + 1).padStart(3, '0')}`
+        }));
+        byRoll = new Map(students.map(s => [s.roll, s]));
+      }
+      syncRoster();
+
+      function getBatches() {
+        const codes = new Set([...Object.keys(state.batchNames), ...students.map(s => s.batch)]);
+        return [...codes].sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+      }
+      function batchLabel(code) { return state.batchNames[code] || `${code} Batch`; }
+      function refreshBatchSelects() {
+        const configs = [
+          ['batchFilter', 'all', 'All batches'],
+          ['recordBatch', 'all', 'All batches'],
+          ['studentBatch', 'all', 'All batches'],
+          ['newStudentBatch', null, null]
+        ];
+        configs.forEach(([id, allValue, allLabel]) => {
+          const el = $(id); if (!el) return;
+          const previous = el.value;
+          const options = allValue === 'all' ? [`<option value="all">${allLabel}</option>`] : [];
+          getBatches().forEach(code => {
+            const count = students.filter(s => s.batch === code).length;
+            options.push(`<option value="${escapeHtml(code)}">${escapeHtml(batchLabel(code))} · ${count}</option>`);
+          });
+          el.innerHTML = options.join('');
+          el.value = [...el.options].some(option => option.value === previous) ? previous : (allValue === 'all' ? 'all' : (getBatches()[0] || ''));
+        });
+      }
       function persist(show = false) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           if (show) toast('Attendance register saved on this device.');
-          updateStorageInfo();
-          return true;
-        } catch (error) {
-          toast('Could not save. Your browser storage may be full or disabled.', true);
-          return false;
-        }
+          updateStorageInfo(); return true;
+        } catch (error) { toast('Could not save. Your browser storage may be full or disabled.', true); return false; }
       }
       function getRecord(date) { return state.sessions[date] || {}; }
       function getCounts(record, filter = 'all') {
@@ -445,11 +572,20 @@
         const counts = {present:0, absent:0, leave:0, unmarked:0, total:group.length};
         for (const s of group) {
           const status = record[s.roll];
-          if (status && counts[status] !== undefined) counts[status]++;
-          else counts.unmarked++;
+          if (status && counts[status] !== undefined) counts[status]++; else counts.unmarked++;
         }
         const denominator = counts.present + counts.absent;
         counts.rate = denominator ? Math.round(counts.present / denominator * 100) : null;
+        return counts;
+      }
+      function getStudentStats(roll) {
+        const counts = {present:0, absent:0, leave:0};
+        Object.values(state.sessions).forEach(record => {
+          const status = record[roll];
+          if (status && Object.prototype.hasOwnProperty.call(counts, status)) counts[status]++;
+        });
+        counts.classes = counts.present + counts.absent;
+        counts.rate = counts.classes ? Math.round(counts.present / counts.classes * 100) : null;
         return counts;
       }
       function toast(message, error = false) {
@@ -470,7 +606,7 @@
         dashboard: ['Dashboard', 'A clear view of your attendance activity.'],
         attendance: ['Mark attendance', 'Record the daily status of every student.'],
         records: ['Attendance records', 'Review and export saved attendance sessions.'],
-        students: ['Student directory', 'Your complete roll-number list in one place.'],
+        students: ['Student directory', 'Manage students, batches, and individual attendance percentages.'],
         settings: ['Settings & backup', 'Protect and manage your attendance data.']
       };
       function navigate(view) {
@@ -498,19 +634,21 @@
         $('statPresentFoot').textContent = Object.keys(todayRecord).length ? `${c.present} students marked present` : 'No attendance marked yet';
         $('statAbsentFoot').textContent = Object.keys(todayRecord).length ? `${c.leave} on leave · ${c.unmarked} unmarked` : 'Waiting for today’s register';
         $('statRateFoot').textContent = c.rate === null ? 'Based on marked students' : `${c.present + c.absent} students included`;
-        $('batchOverview').innerHTML = ['253','263'].map(batch => {
-          const count = getCounts(todayRecord, batch); const label = batch === '253' ? '253xxx batch' : '263xxx batch';
-          const pct = count.rate === null ? 0 : count.rate;
-          return `<div class="batch-row"><div><div class="batch-label">${label}</div><div class="batch-meta">${count.total} registered students · ${count.present} present · ${count.absent} absent</div></div><div class="batch-count">${count.rate === null ? '—' : pct + '%'}</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
-        }).join('');
+        $('batchOverview').innerHTML = getBatches().map(batch => {
+          const count = getCounts(todayRecord, batch); const pct = count.rate === null ? 0 : count.rate;
+          return `<div class="batch-row"><div><div class="batch-label">${escapeHtml(batchLabel(batch))}</div><div class="batch-meta">${count.total} registered students · ${count.present} present · ${count.absent} absent</div></div><div class="batch-count">${count.rate === null ? '—' : pct + '%'}</div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+        }).join('') || '<div class="empty-state">No batches have students yet.</div>';
         const dates = Object.keys(state.sessions).sort((a,b) => b.localeCompare(a)).slice(0,4);
         $('recentList').innerHTML = dates.length ? dates.map(date => {
           const count = getCounts(getRecord(date)); const totalMarked = count.present + count.absent + count.leave;
           return `<div class="recent-item"><div><div class="recent-date">${prettyDate(date)}</div><div class="recent-detail">${count.present} present · ${count.absent} absent · ${count.leave} on leave</div></div><span class="recent-chip">${totalMarked}/${students.length} marked</span></div>`;
         }).join('') : `<div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18"/></svg>No saved sessions yet. Your first register will appear here.</div>`;
+        const totalBadge = document.querySelector('#batchOverview')?.closest('.panel')?.querySelector('.student-count');
+        if (totalBadge) totalBadge.textContent = `${students.length} STUDENTS`;
       }
 
       function renderAttendance() {
+        refreshBatchSelects();
         $('attendanceDate').value = selectedDate;
         const filter = $('batchFilter').value; const search = $('attendanceSearch').value.trim().toLowerCase();
         const record = getRecord(selectedDate); const count = getCounts(record, filter);
@@ -518,7 +656,7 @@
         const filtered = students.filter(s => (filter === 'all' || s.batch === filter) && (s.roll.includes(search) || (state.names[s.roll] || '').toLowerCase().includes(search)));
         $('attendanceRows').innerHTML = filtered.map(s => {
           const status = record[s.roll] || '';
-          return `<tr><td class="roll">${s.roll}</td><td class="student-name">${escapeHtml(state.names[s.roll] || s.name)}</td><td><span class="cohort-tag">${s.batch === '253' ? '253 batch' : '263 batch'}</span></td><td><div class="status-control" role="group" aria-label="Attendance status for ${s.roll}"><button class="status-btn ${status === 'present' ? 'selected present' : ''}" data-roll="${s.roll}" data-status="present" aria-pressed="${status === 'present'}">Present</button><button class="status-btn ${status === 'absent' ? 'selected absent' : ''}" data-roll="${s.roll}" data-status="absent" aria-pressed="${status === 'absent'}">Absent</button><button class="status-btn ${status === 'leave' ? 'selected leave' : ''}" data-roll="${s.roll}" data-status="leave" aria-pressed="${status === 'leave'}">Leave</button></div></td></tr>`;
+          return `<tr><td class="roll">${escapeHtml(s.roll)}</td><td class="student-name">${escapeHtml(state.names[s.roll] || s.name)}</td><td><span class="cohort-tag">${escapeHtml(batchLabel(s.batch))}</span></td><td><div class="status-control" role="group" aria-label="Attendance status for ${escapeHtml(s.roll)}"><button class="status-btn ${status === 'present' ? 'selected present' : ''}" data-roll="${escapeHtml(s.roll)}" data-status="present" aria-pressed="${status === 'present'}">Present</button><button class="status-btn ${status === 'absent' ? 'selected absent' : ''}" data-roll="${escapeHtml(s.roll)}" data-status="absent" aria-pressed="${status === 'absent'}">Absent</button><button class="status-btn ${status === 'leave' ? 'selected leave' : ''}" data-roll="${escapeHtml(s.roll)}" data-status="leave" aria-pressed="${status === 'leave'}">Leave</button></div></td></tr>`;
         }).join('') || `<tr><td colspan="4"><div class="empty-state">No students match this search.</div></td></tr>`;
         $('visibleCount').textContent = `Showing ${filtered.length} of ${count.total} students`;
         $('attendanceRows').querySelectorAll('[data-roll]').forEach(btn => btn.addEventListener('click', () => setStatus(btn.dataset.roll, btn.dataset.status)));
@@ -544,6 +682,7 @@
       $('saveAttendance').addEventListener('click', () => { if (persist(true)) { renderDashboard(); } });
 
       function renderRecords() {
+        refreshBatchSelects();
         const year = $('recordYear').value; const batch = $('recordBatch').value;
         const years = [...new Set(Object.keys(state.sessions).map(d => d.slice(0,4)))].sort((a,b) => b.localeCompare(a));
         const selectedYear = year;
@@ -562,19 +701,126 @@
       $('recordYear').addEventListener('change', renderRecords);
       $('recordBatch').addEventListener('change', renderRecords);
 
+      function renderBatchEditor() {
+        $('batchEditorFields').innerHTML = getBatches().map(code => {
+          const memberCount = students.filter(student => student.batch === code).length;
+          const deleteButton = memberCount === 0
+            ? `<button class="btn btn-danger btn-sm" type="button" data-delete-batch="${escapeHtml(code)}">Delete batch</button>`
+            : `<span class="student-count">${memberCount} STUDENTS</span>`;
+          return `<div class="batch-editor-row">
+            <label class="field"><span>Batch code</span><input class="control" type="text" inputmode="numeric" maxlength="12" pattern="[0-9]{1,12}" data-batch-code="${escapeHtml(code)}" value="${escapeHtml(code)}" aria-label="Batch code ${escapeHtml(code)}" /></label>
+            <label class="field"><span>Batch display name</span><input class="control" type="text" maxlength="50" data-batch-name="${escapeHtml(code)}" value="${escapeHtml(batchLabel(code))}" aria-label="Display name for batch ${escapeHtml(code)}" /></label>
+            ${deleteButton}
+          </div>`;
+        }).join('') || '<p>No batches available. Add a batch below.</p>';
+        $('batchEditorFields').querySelectorAll('[data-delete-batch]').forEach(button => {
+          button.addEventListener('click', () => {
+            const code = button.dataset.deleteBatch;
+            if (students.some(student => student.batch === code)) { toast('Move or delete the students in this batch before deleting it.', true); return; }
+            askConfirm('Delete this empty batch?', `Delete batch ${code}? No student is currently assigned to it.`, () => {
+              delete state.batchNames[code];
+              persist(); refreshBatchSelects(); renderBatchEditor(); renderStudents(); renderDashboard();
+              toast(`Batch ${code} deleted.`);
+            }, 'Delete batch');
+          });
+        });
+      }
       function renderStudents() {
+        refreshBatchSelects();
         const filter = $('studentBatch').value; const search = $('studentSearch').value.trim().toLowerCase();
         const filtered = students.filter(s => (filter === 'all' || s.batch === filter) && (s.roll.includes(search) || (state.names[s.roll] || '').toLowerCase().includes(search)));
-        $('studentGrid').innerHTML = filtered.map((s, i) => `<div class="student-card"><div class="avatar">${s.batch}</div><div class="student-card-main"><input type="text" maxlength="48" aria-label="Name for roll ${s.roll}" data-name-roll="${s.roll}" value="${escapeHtml(state.names[s.roll] || s.name)}" /><small>Roll no. ${s.roll}</small></div></div>`).join('') || `<div class="empty-state" style="grid-column:1/-1">No students found.</div>`;
+        $('studentGrid').innerHTML = filtered.map(s => {
+          const stats = getStudentStats(s.roll);
+          const percentage = stats.rate === null ? '—' : `${stats.rate}%`;
+          const batchOptions = getBatches().map(code => `<option value="${escapeHtml(code)}" ${s.batch === code ? 'selected' : ''}>${escapeHtml(batchLabel(code))} (${escapeHtml(code)})</option>`).join('');
+          return `<article class="student-card"><div class="avatar" title="Batch ${escapeHtml(s.batch)}">${escapeHtml(s.batch)}</div><div class="student-card-main"><label class="student-name-label">Student name<input type="text" maxlength="48" aria-label="Name for roll ${escapeHtml(s.roll)}" data-name-roll="${escapeHtml(s.roll)}" value="${escapeHtml(state.names[s.roll] || s.name)}" /></label><small>Roll no. <b>${escapeHtml(s.roll)}</b></small><div class="student-metrics"><div><strong class="student-rate">${percentage}</strong><small>Attendance</small></div><div><b>${stats.present}</b><small>Present</small></div><div><b>${stats.absent}</b><small>Absent</small></div><div><b>${stats.leave}</b><small>Leave</small></div></div><label class="student-batch-row"><span>Batch</span><select class="control student-batch-select" data-student-batch="${escapeHtml(s.roll)}">${batchOptions}</select></label><button class="btn btn-danger btn-sm student-delete" data-delete-student="${escapeHtml(s.roll)}">Delete student</button></div></article>`;
+        }).join('') || `<div class="empty-state" style="grid-column:1/-1">No students found.</div>`;
         $('studentVisibleCount').textContent = `${filtered.length} of ${students.length} students`;
+        $('studentTotalLabel').textContent = `${students.length} ENROLLED`;
         $('studentGrid').querySelectorAll('[data-name-roll]').forEach(input => {
-          input.addEventListener('change', () => { const roll = input.dataset.nameRoll; state.names[roll] = input.value.trim() || byRoll.get(roll).name; persist(false); toast('Student name updated.'); if (currentView === 'attendance') renderAttendance(); });
+          input.addEventListener('change', () => { const roll = input.dataset.nameRoll; state.names[roll] = input.value.trim() || `Student ${roll}`; persist(false); toast('Student name updated.'); if (currentView === 'attendance') renderAttendance(); });
           input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
         });
+        $('studentGrid').querySelectorAll('[data-student-batch]').forEach(select => {
+          select.addEventListener('change', () => {
+            const roll = select.dataset.studentBatch; const student = byRoll.get(roll); if (!student) return;
+            student.batch = select.value; state.roster = students.map(s => ({roll:s.roll,batch:s.batch})); persist();
+            renderStudents(); renderDashboard(); if (currentView === 'attendance') renderAttendance(); toast(`Batch updated for ${roll}.`);
+          });
+        });
+        $('studentGrid').querySelectorAll('[data-delete-student]').forEach(button => button.addEventListener('click', () => {
+          const roll = button.dataset.deleteStudent;
+          askConfirm('Delete this student?', `Delete roll number ${roll} from the directory and remove this student's status from every saved attendance date? This cannot be undone.`, () => deleteStudent(roll), 'Delete student');
+        }));
+      }
+      function deleteStudent(roll) {
+        if (!byRoll.has(roll)) return;
+        students = students.filter(s => s.roll !== roll);
+        state.roster = students.map(s => ({roll:s.roll,batch:s.batch}));
+        delete state.names[roll];
+        Object.keys(state.sessions).forEach(date => { delete state.sessions[date][roll]; if (!Object.keys(state.sessions[date]).length) delete state.sessions[date]; });
+        syncRoster(); persist(); refreshBatchSelects(); renderStudents(); renderDashboard(); renderAttendance(); renderRecords();
+        toast(`Student ${roll} deleted.`);
       }
       $('studentBatch').addEventListener('change', renderStudents);
       $('studentSearch').addEventListener('input', renderStudents);
-      $('resetNames').addEventListener('click', () => askConfirm('Reset all display names?', 'All student names will return to their default labels. Attendance records will not be changed.', () => { state.names = defaultState().names; persist(); renderStudents(); toast('Student display names reset.'); }, 'Reset names'));
+      $('resetNames').addEventListener('click', () => askConfirm('Reset all display names?', 'All student names will return to their default labels. Attendance records will not be changed.', () => { state.names = {}; students.forEach((s,i) => state.names[s.roll] = `Student ${String(i + 1).padStart(3, '0')}`); syncRoster(); persist(); renderStudents(); toast('Student display names reset.'); }, 'Reset names'));
+      $('toggleAddStudent').addEventListener('click', () => {
+        const panel = $('addStudentPanel'); panel.classList.toggle('hidden');
+        $('toggleAddStudent').textContent = panel.classList.contains('hidden') ? '＋ Add student' : 'Close add form';
+        refreshBatchSelects(); if (!panel.classList.contains('hidden')) $('newStudentRoll').focus();
+      });
+      $('addStudentForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const roll = $('newStudentRoll').value.trim(); const name = $('newStudentName').value.trim(); const batch = $('newStudentBatch').value;
+        if (!/^\d{3,20}$/.test(roll)) { toast('Enter a numeric roll number with 3 to 20 digits.', true); return; }
+        if (byRoll.has(roll)) { toast('That roll number already exists.', true); return; }
+        if (!batch || !state.batchNames[batch]) { toast('Select a valid batch.', true); return; }
+        students.push({roll,batch,name:name || `Student ${String(students.length + 1).padStart(3, '0')}`});
+        state.names[roll] = name || `Student ${String(students.length).padStart(3, '0')}`;
+        state.roster = students.map(s => ({roll:s.roll,batch:s.batch})); syncRoster();
+        $('addStudentForm').reset(); persist(); refreshBatchSelects(); renderStudents(); renderDashboard(); renderAttendance(); updateStorageInfo();
+        $('addStudentPanel').classList.add('hidden'); $('toggleAddStudent').textContent = '＋ Add student';
+        toast(`Student ${roll} added.`);
+      });
+      $('toggleBatchEditor').addEventListener('click', () => {
+        const editor = $('batchEditor'); editor.classList.toggle('hidden');
+        $('toggleBatchEditor').textContent = editor.classList.contains('hidden') ? 'Edit batch names' : 'Close batch editor';
+        if (!editor.classList.contains('hidden')) renderBatchEditor();
+      });
+      $('saveBatchNames').addEventListener('click', () => {
+        const rows = [...$('batchEditorFields').querySelectorAll('.batch-editor-row')];
+        const nextBatchNames = {}; const codeMap = {};
+        for (const row of rows) {
+          const codeInput = row.querySelector('[data-batch-code]');
+          const nameInput = row.querySelector('[data-batch-name]');
+          const oldCode = codeInput.dataset.batchCode;
+          const newCode = codeInput.value.trim();
+          const label = nameInput.value.trim();
+          if (!/^\d{1,12}$/.test(newCode)) { toast('Batch codes must contain 1 to 12 digits.', true); codeInput.focus(); return; }
+          if (!label) { toast('Batch names cannot be empty.', true); nameInput.focus(); return; }
+          if (Object.prototype.hasOwnProperty.call(nextBatchNames, newCode)) { toast(`Batch code ${newCode} is duplicated. Each batch code must be unique.`, true); codeInput.focus(); return; }
+          nextBatchNames[newCode] = label.slice(0,50); codeMap[oldCode] = newCode;
+        }
+        students.forEach(student => { student.batch = codeMap[student.batch] || student.batch; });
+        state.roster = students.map(student => ({roll:student.roll,batch:student.batch}));
+        // Keep any batch that may have been introduced by a restored custom roster.
+        for (const student of students) if (!nextBatchNames[student.batch]) nextBatchNames[student.batch] = `${student.batch} Batch`;
+        state.batchNames = nextBatchNames;
+        syncRoster(); persist(); refreshBatchSelects(); renderBatchEditor(); renderStudents(); renderDashboard(); renderAttendance(); renderRecords();
+        toast('Batch codes and names updated.');
+      });
+      $('newBatchForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const code = $('newBatchCode').value.trim(); const label = $('newBatchName').value.trim();
+        if (!/^\d{1,12}$/.test(code)) { toast('Enter a batch code containing 1 to 12 digits.', true); return; }
+        if (Object.prototype.hasOwnProperty.call(state.batchNames, code) || students.some(student => student.batch === code)) { toast(`Batch ${code} already exists.`, true); return; }
+        if (!label) { toast('Enter a batch display name.', true); return; }
+        state.batchNames[code] = label.slice(0,50); persist(); $('newBatchForm').reset();
+        refreshBatchSelects(); renderBatchEditor(); renderStudents(); renderDashboard();
+        toast(`Batch ${code} added. You can now assign students to it.`);
+      });
+      $('closeBatchEditor').addEventListener('click', () => { $('batchEditor').classList.add('hidden'); $('toggleBatchEditor').textContent = 'Edit batch names'; });
 
       function csvCell(value) { const text = String(value ?? ''); return `"${text.replace(/"/g, '""')}"`; }
       function downloadFile(filename, content, mime) {
@@ -585,23 +831,24 @@
         const rows = [['Date','Roll Number','Student Name','Batch','Status']];
         Object.keys(state.sessions).sort().forEach(date => {
           const record = state.sessions[date];
-          students.forEach(s => rows.push([date, s.roll, state.names[s.roll] || s.name, s.batch, record[s.roll] || 'Unmarked']));
+          students.forEach(s => rows.push([date, s.roll, state.names[s.roll] || s.name, batchLabel(s.batch), record[s.roll] || 'Unmarked']));
         });
         const csv = '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n');
         downloadFile(`attendly-attendance-${localDate()}.csv`, csv, 'text/csv;charset=utf-8'); toast('Attendance CSV exported.');
       }
-      function exportDayCsv() {
-        const record = getRecord(selectedDate); const rows = [['Date','Roll Number','Student Name','Batch','Status']];
-        students.forEach(s => rows.push([selectedDate, s.roll, state.names[s.roll] || s.name, s.batch, record[s.roll] || 'Unmarked']));
-        downloadFile(`attendance-${selectedDate}.csv`, '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8'); toast('Daily attendance CSV exported.');
+      function exportStudentReport() {
+        const rows = [['Roll Number','Student Name','Batch','Present','Absent','Leave','Counted Classes','Attendance Percentage']];
+        students.forEach(s => { const c = getStudentStats(s.roll); rows.push([s.roll,state.names[s.roll] || s.name,batchLabel(s.batch),c.present,c.absent,c.leave,c.classes,c.rate === null ? 'No data' : `${c.rate}%`]); });
+        downloadFile(`attendly-student-attendance-report-${localDate()}.csv`, '\uFEFF' + rows.map(row => row.map(csvCell).join(',')).join('\r\n'), 'text/csv;charset=utf-8');
+        toast('Student attendance report exported.');
       }
-      function exportBackup() {
-        const backup = { app: 'Attendly', version: 1, exportedAt: new Date().toISOString(), roster: students.map(s => ({roll:s.roll,batch:s.batch})), data: state };
+      $('downloadBackup').addEventListener('click', () => {
+        const backup = { app: 'Attendly', version: 2, exportedAt: new Date().toISOString(), roster: students.map(s => ({roll:s.roll,batch:s.batch})), data: state };
         downloadFile(`attendly-backup-${localDate()}.json`, JSON.stringify(backup, null, 2), 'application/json'); toast('JSON backup downloaded.');
-      }
-      $('downloadBackup').addEventListener('click', exportBackup);
+      });
       $('downloadCsv').addEventListener('click', exportCsv);
       $('exportRecordsCsv').addEventListener('click', exportCsv);
+      $('exportStudentReport').addEventListener('click', exportStudentReport);
       $('restoreFile').addEventListener('change', e => {
         const file = e.target.files && e.target.files[0]; if (!file) return;
         const reader = new FileReader();
@@ -609,15 +856,10 @@
           try {
             const parsed = JSON.parse(reader.result); const incoming = parsed.data || parsed;
             if (!incoming || !incoming.sessions || typeof incoming.sessions !== 'object') throw new Error('Invalid backup');
-            askConfirm('Restore this backup?', 'The current local names and attendance sessions will be replaced with the selected backup.', () => {
-              const clean = defaultState();
-              if (incoming.names && typeof incoming.names === 'object') for (const s of students) if (typeof incoming.names[s.roll] === 'string') clean.names[s.roll] = incoming.names[s.roll];
-              for (const [date, rec] of Object.entries(incoming.sessions)) {
-                if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !rec || typeof rec !== 'object') continue;
-                const target = {}; for (const s of students) if (['present','absent','leave'].includes(rec[s.roll])) target[s.roll] = rec[s.roll];
-                if (Object.keys(target).length) clean.sessions[date] = target;
-              }
-              state = clean; persist(); renderDashboard(); if (currentView === 'records') renderRecords(); if (currentView === 'students') renderStudents(); toast('Backup restored successfully.');
+            askConfirm('Restore this backup?', 'The current student list, batch names, custom names, and attendance sessions will be replaced by the selected backup.', () => {
+              state = sanitizeState(incoming, incoming.roster || parsed.roster);
+              syncRoster(); persist(); refreshBatchSelects(); renderDashboard(); renderAttendance(); renderRecords(); renderStudents();
+              toast('Backup restored successfully.');
             }, 'Restore data');
           } catch (err) { toast('That file is not a valid Attendly backup.', true); }
           e.target.value = '';
@@ -627,19 +869,20 @@
       });
       $('printBtn').addEventListener('click', () => window.print());
       $('printRegister').addEventListener('click', () => { navigate('attendance'); setTimeout(() => window.print(), 250); });
-      $('clearAllData').addEventListener('click', () => askConfirm('Clear all saved data?', 'This permanently removes every saved attendance session and all custom student names from this browser. Download a backup first if you may need these records.', () => { state = defaultState(); persist(); selectedDate = localDate(); renderDashboard(); renderRecords(); renderStudents(); toast('All local attendance data cleared.'); }, 'Clear all data'));
+      $('clearAllData').addEventListener('click', () => askConfirm('Reset all Attendly data?', 'This restores the original 79-student list, default batch names, and removes all saved attendance sessions and custom names. Download a backup first if you may need these records.', () => {
+        state = defaultState(); syncRoster(); selectedDate = localDate(); refreshBatchSelects(); persist(); renderDashboard(); renderAttendance(); renderRecords(); renderStudents(); toast('Attendly was reset to its original setup.');
+      }, 'Reset everything'));
 
       function updateStorageInfo() {
         let size = 0; try { size = new Blob([JSON.stringify(state)]).size; } catch (_) {}
         const sessions = Object.keys(state.sessions).length;
-        $('storageInfo').textContent = `This browser currently stores ${sessions} attendance session${sessions === 1 ? '' : 's'}, ${students.length} roll numbers, and ${Math.round(size / 1024 * 10) / 10} KB of data. No account or internet connection is required to use the register.`;
+        $('storageInfo').textContent = `This browser currently stores ${sessions} attendance session${sessions === 1 ? '' : 's'}, ${students.length} students, ${getBatches().length} batches, and ${Math.round(size / 1024 * 10) / 10} KB of data. No account or internet connection is required to use the register.`;
       }
 
-      // Initialise date controls and year filter, then paint the workspace.
+      // Initialise all dynamic controls before rendering the workspace.
       $('todayLabel').textContent = new Date().toLocaleDateString(undefined, {weekday:'short', day:'numeric', month:'short', year:'numeric'});
       $('attendanceDate').value = selectedDate;
-      const yearSelect = $('recordYear'); const knownYears = [...new Set(Object.keys(state.sessions).map(d => d.slice(0,4)))].sort((a,b) => b.localeCompare(a));
-      knownYears.forEach(y => { const option = document.createElement('option'); option.value = y; option.textContent = y; yearSelect.appendChild(option); });
+      refreshBatchSelects();
       renderDashboard(); renderAttendance(); updateStorageInfo();
     })();
   </script>
